@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>متابعة متاهة الكنز</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap">
+<style>
+:root{--ink:#17424b;--soft:#4a7078;--sea:#2f7f8b;--deep:#1f5f6b;--gold:#e2b864;--sand:#f6eed9}
+*{box-sizing:border-box;margin:0;min-width:0}body{background:var(--sand);color:var(--ink);font:600 17px/1.5 "Baloo Bhaijaan 2",Tahoma,sans-serif;color-scheme:light;min-height:100vh}
+button{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:9px 20px;min-height:46px;font-weight:700}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:linear-gradient(105deg,#1f5f6b,#4c9ba4);color:#fff;padding:22px max(18px,4vw);display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;font-weight:800}#net{font-size:16px}
+.act{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}.a{background:var(--gold);color:#3a2b08}.b{background:#ffffff26;color:#fff}
+main{padding:20px max(18px,4vw) 40px}#sum{font-size:21px;font-weight:700;margin-bottom:14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;list-style:none;padding:0}
+#list li{background:#fffdf7;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+li b{font-size:20px;overflow-wrap:anywhere}li span{color:var(--soft);font-size:16px}li em{font-style:normal;font-weight:800}
+.bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.bar i{height:14px;border-radius:7px;background:#e3ddc9;overflow:hidden}.bar i::before{content:'';display:block;height:100%;width:var(--w);background:var(--sea);border-radius:7px;transition:width .6s}
+#lob{border-radius:22px;overflow:hidden;margin-bottom:16px;background:#a9d3d2;position:relative}#lob iframe{display:block;width:100%;height:min(62vh,620px);border:0}#go{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--sea);color:#fff;font-size:22px;padding:12px 40px;box-shadow:0 5px 0 var(--deep);white-space:nowrap}
+#list li{grid-template-columns:56px 1fr auto}#list img{grid-row:1/3;width:56px;height:48px;object-fit:cover;border-radius:14px;align-self:center}li .x{grid-column:3;padding:2px 12px;min-height:32px;font-size:15px;background:#efe7d2;color:var(--ink)}li span{grid-column:2}
+.end{background:#e3f0ea}.off{opacity:.6}
+#lob.w iframe{height:min(80vh,820px)}#rk{margin-bottom:18px}h2{font-size:21px;margin-bottom:8px}#ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}#ol li{background:#fffdf7;border-radius:16px;padding:8px 14px;display:grid;grid-template-columns:auto 48px auto;gap:0 10px;align-items:center}#ol i{font-style:normal;font-weight:800;font-size:26px;grid-row:1/3;min-width:1.2em;text-align:center}#ol img{grid-row:1/3;width:48px;height:42px;object-fit:cover;border-radius:12px}#ol span{grid-column:3;white-space:nowrap;font-size:15px;color:var(--soft)}#ol li:nth-child(-n+3){background:#f3dfae}
+#hd{margin-bottom:18px}#hl{padding-inline-start:22px;font-size:18px}#hl span{color:var(--soft)}
+#none{max-width:46ch;font-size:19px;color:var(--soft)}
+[hidden]{display:none!important}</style></head><body>
+<header><div><h1>متابعة متاهة الكنز</h1><p id="net" aria-live="polite">جارٍ الاتصال…</p></div>
+<div class="act"><button class="a" id="copy">نسخ رابط الطالبات</button><button class="b" id="mine">نسخ رابط متابعتي</button><button class="b" id="new">جلسة جديدة</button></div></header>
+<main><div id="lob" hidden><button id="go">ابدئي اللعبة</button></div><section id="rk" hidden><h2>ترتيب الوصول إلى الكنز</h2><ol id="ol"></ol></section><section id="hd" hidden><h2>أسئلة تحتاج إلى مراجعة</h2><ul id="hl"></ul></section><p id="sum"></p><ul id="list"></ul><p id="none">لم تدخل أي طالبة بعد. انسخي رابط الطالبات وأرسليه لهن، وستظهر أسماؤهن هنا فور دخولهن.</p></main>
+<script type="module">
+import {room,newRoom,connect} from './net.js';
+const $=i=>document.getElementById(i),ZN=['ساحة الأجهزة','ساحة المفاتيح','ساحة الإنترنت','ساحة سكراتش'];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const R=room()||get('mt-room')||newRoom();put('mt-room',R);history.replaceState(0,'','#r='+R);
+let G={},Z={go:0,x:[]},IM=[];try{G=JSON.parse(get('mt-'+R))||{};Z=JSON.parse(get('mt-z'+R))||Z}catch(e){}
+const L0=()=>Object.values(G).sort((a,b)=>a.j-b.j).map(g=>[g.id,g.n,g.c]);let ct;
+const cast=()=>{clearTimeout(ct);ct=setTimeout(()=>{const L=L0();N?.send({L,go:Z.go,x:Z.x,R:fin().map(g=>g.id)});see(L)},400)};
+const fin=()=>Object.values(G).filter(g=>g.e).sort((a,b)=>a.et-b.et),see=(L=L0())=>{const M={};fin().forEach((g,i)=>g.r=i+1);for(const g of Object.values(G))if(g.p&&g.w!='lobby')M[g.id]={p:g.p,r:g.e?g.r:0};fr?.contentWindow?.postMessage({L,go:Z.go,M},location.origin)};
+const QS=["ما الجهاز الذي نسجّل به الصوت؟", "أي مما يلي من المكونات الرئيسة للحاسب المكتبي؟", "ماذا يوجد دائمًا بين اسم الملف وامتداده؟", "ماذا نسمّي المجلد الموجود داخل مجلد آخر؟", "أي برنامج نستخدمه لإنشاء صورة؟", "أي مفتاح ينشئ سطرًا جديدًا؟", "أي مفتاح يحذف الحرف الذي يسبق المؤشر؟", "كيف نكتب الهمزة (أ)؟", "كيف نبدّل لغة الكتابة بين العربية والإنجليزية؟", "أي أداة تلوّن الخلفية خلف الكلمات مثل قلم التحديد؟", "أين نكتب عنوان الموقع الإلكتروني؟", "ما هو جوجل؟", "تبحثين عن معلومات صحية، فأي موقع تثقين به أكثر؟", "سألكِ شخص لا تعرفينه في الإنترنت عن عنوان بيتكِ، فماذا تفعلين؟", "كيف نحمي الحاسب من الفيروسات؟", "ما الكائن الافتراضي في سكراتش؟", "على ماذا نضغط لتشغيل المقطع البرمجي؟", "وضعنا «تحرّك 10 خطوة» داخل «كرّر 4 مرة»، فكم خطوة يتحرك الكائن؟", "أي لبنة تُظهر فقاعة فيها كلام الكائن؟", "ماذا نسمّي الخطوات المتسلسلة والمنطقية لحل مشكلة؟"];
+const girls=n=>n==1?'طالبة واحدة':n==2?'طالبتان':n<11?n+' طالبات':n+' طالبة';
+function rank(){const c=QS.map((q,i)=>[q,Object.values(G).filter(g=>g.b?.includes(i)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);$('hd').hidden=!c.length;$('hl').replaceChildren(...c.map(([q,n])=>{const l=document.createElement('li'),s=document.createElement('span');s.textContent=' (أخطأت فيه '+girls(n)+')';l.append(q,s);return l}));const F=fin();$('rk').hidden=!F.length;$('ol').replaceChildren(...F.map((g,i)=>{const li=document.createElement('li'),n=document.createElement('i'),p=new Image(),b=document.createElement('b'),s=document.createElement('span');n.textContent=i+1;p.alt='';p.src=IM[g.c]||'data:,';b.textContent=g.n;s.textContent=`${g.f} من 20 من أول محاولة`;li.append(n,p,b,s);return li}))}
+let fr=null;const phase=()=>{$('lob').hidden=false;$('lob').classList.toggle('w',!!Z.go);if(!fr){fr=document.createElement('iframe');fr.title='ساحة التجمّع';fr.src='./index.html?view';$('lob').prepend(fr)}};
+addEventListener('message',e=>{if(e.origin==location.origin&&e.data?.im){IM=e.data.im;put('mt-im',JSON.stringify(IM));draw();cast()}});try{IM=JSON.parse(get('mt-im'))||[]}catch(e){}
+$('go').onclick=()=>{Z.go=1;put('mt-z'+R,JSON.stringify(Z));phase();draw(1);cast()};
+let N;const sum=g=>g.u.reduce((a,b)=>a+b,0);
+let dn=0;addEventListener('pointerdown',()=>dn=1);addEventListener('pointerup',()=>setTimeout(()=>dn=0,50));addEventListener('pointercancel',()=>dn=0);
+function draw(f){if(dn&&f!==1)return void setTimeout(draw,300);const L=Object.values(G).sort((a,b)=>a.n.localeCompare(b.n,'ar')),now=Date.now(),on=g=>now-g.seen<50000;
+ $('none').hidden=L.length>0;$('go').hidden=!L.length||!!Z.go;rank();$('sum').textContent=L.length?`دخلن: ${L.length}، ووصل إلى الكنز: ${L.filter(g=>g.e).length}`:'';
+ $('list').replaceChildren(...L.map(g=>{const li=document.createElement('li'),b=document.createElement('b'),e=document.createElement('em'),s=document.createElement('span'),r=document.createElement('div');li.className=(g.e?'end ':'')+(on(g)||g.e?'':'off');b.textContent=g.n;e.textContent=`${sum(g)} من 20`;
+  s.textContent=g.e?'وصلت إلى الكنز':(on(g)?'':'غير متصلة الآن، وآخر مكان: ')+(g.w=='lobby'?'في ساحة التجمّع':g.g>3?'أمام الكنز':ZN[g.g])+(on(g)?{stage:'، تجيب عن سؤال',game:'، في لعبة البوابة',walk:''}[g.w]||'':'');
+  r.className='bar';g.u.forEach((n,i)=>{const k=document.createElement('i');k.style.setProperty('--w',n*20+'%');k.title=`${ZN[i]}: ${n} من 5`;r.append(k)});const p=new Image();p.alt='';p.src=IM[g.c]||'data:,';const x=document.createElement('button');x.className='x';x.textContent='إخراج';x.title='تعود إلى شاشة الاسم';x.onclick=()=>{Z.x=[...Z.x,g.id].slice(-60);delete G[g.id];put('mt-'+R,JSON.stringify(G));put('mt-z'+R,JSON.stringify(Z));draw(1);cast()};li.append(p,b,e,s,x,r);return li}))}
+draw();setInterval(draw,5000);setInterval(()=>cast(),12000);
+const ok=m=>m&&typeof m.id=='string'&&typeof m.n=='string'&&Array.isArray(m.u)&&m.u.length==4&&m.u.every(n=>Number.isInteger(n)&&n>=0&&n<=5)&&Number.isInteger(m.g)&&m.g>=0&&m.g<=4;
+connect(R,{me:'t',state:u=>$('net').textContent=u?'متصلة، والتقدّم يصل مباشرة.':'انقطع الاتصال، وتجري إعادة المحاولة…',on:m=>{if(m.up){N?.send({hi:1});cast();return};if(!ok(m))return;const o=G[m.id],nm=o&&[o.n,o.c,o.u,o.g,o.e,o.w,o.b].join();if(Z.x.includes(m.id)){cast();return}if(o&&(o.t>m.t||(o.e&&!m.e)))return;const nw=!o||o.n!=m.n||o.c!=m.c;G[m.id]={id:m.id,n:m.n.slice(0,30),u:m.u,g:m.g,e:m.e?1:0,w:m.w,c:Number.isInteger(m.c)&&m.c>=0&&m.c<8?m.c:0,j:o?.j||Date.now(),t:m.t,seen:Date.now(),f:Number.isInteger(m.f)&&m.f>=0&&m.f<=20?m.f:0,b:Array.isArray(m.b)?m.b.filter(n=>Number.isInteger(n)&&n>=0&&n<20):[],p:Array.isArray(m.p)&&m.p.length==2&&m.p.every(Number.isFinite)?m.p:o?.p,et:m.e?o?.et||Date.now():0};const g=G[m.id];put('mt-'+R,JSON.stringify(G));if(nm!=[g.n,g.c,g.u,g.g,g.e,g.w,g.b].join())draw();if(nw||(m.e&&!o?.e))cast();else see()}}).then(n=>{N=n;n.send({hi:1});cast()}).catch(()=>$('net').textContent='تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.');
+phase();
+const cp=(b,u)=>b.onclick=async()=>{const t=b.dataset.t??=b.textContent;try{await navigator.clipboard.writeText(u);b.textContent='نُسخ الرابط'}catch(e){prompt('انسخي الرابط:',u)}setTimeout(()=>b.textContent=t,2000)};
+cp($('copy'),new URL('./#r='+R,location.href).href);cp($('mine'),location.href);
+let sure=0;$('new').onclick=()=>{if(!sure){sure=1;$('new').textContent='يبدأ رابط جديد. اضغطي للتأكيد';setTimeout(()=>{sure=0;$('new').textContent='جلسة جديدة'},4000);return}put('mt-room','');location.hash='';put('mt-room',newRoom());location.replace(location.pathname);};
+</script></body></html>
