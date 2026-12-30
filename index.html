@@ -93,7 +93,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 
 <section class="ui" id="setup" hidden>
   <div class="sheet">
-    <label id="nmL">اسمكِ واسم عائلتكِ<input id="nm0" maxlength="30" autocomplete="off"></label>
+    <p id="solo" hidden>هذا الرابط للعب الفردي. للعب مع زميلاتكِ افتحي الرابط الذي أرسلته معلمتكِ.</p><label id="nmL">اسمكِ واسم عائلتكِ<input id="nm0" maxlength="30" autocomplete="off"></label>
     <p>اختاري شخصيتكِ</p><div id="chs" role="group" aria-label="الشخصيات"></div>
     <p>اختاري خلفيتكِ</p><div id="ths" role="group" aria-label="الخلفيات"></div>
     <button class="btn" id="join">انضمّي</button>
@@ -408,7 +408,7 @@ const VIEW=location.search=='?view',RM=VIEW?'':room();let NET=null,nt=0;
 const KEYR=RM?KEY+RM:KEY;if(RM)try{SV=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEYR)))}catch(e){SV=fresh()}
 const push=()=>{if(!NET||!SV.name||mode=='title'||mode=='setup')return;clearTimeout(nt);nt=setTimeout(()=>NET.send({id:SV.id,n:SV.name,c:SV.ch,u:[0,1,2,3].map(z=>Object.keys(SV.done).filter(i=>(i/5|0)==z).length),g:SV.games.length,e:SV.end,f:SV.first,b:Object.keys(SV.tr).map(Number),p:[Math.round(P.x*10)/10,Math.round(P.z*10)/10],w:['game','stage','lobby','setup','title'].includes(mode)?mode:'walk',t:Date.now()}).catch(()=>{}),500)};
 const save=()=>{try{localStorage.setItem(KEYR,JSON.stringify(SV))}catch(e){}push()};
-if(RM){connect(RM,{on:m=>{if(m.up||m.hi)push();else fromT(m)}}).then(n=>{NET=n;push()}).catch(()=>{});setInterval(push,20000);let pl=[0,0];setInterval(()=>{if(mode=='walk'&&Math.hypot(P.x-pl[0],P.z-pl[1])>.6){pl=[P.x,P.z];push()}},3000);document.addEventListener('visibilitychange',()=>document.hidden||push())}
+if(RM){connect(RM,{on:m=>{if(m.up)NET?.send({hi:1});if(m.up||m.hi)push();else fromT(m)}}).then(n=>{NET=n;n.send({hi:1});push()}).catch(()=>{});setInterval(push,20000);let pl=[0,0];setInterval(()=>{if(mode=='walk'&&Math.hypot(P.x-pl[0],P.z-pl[1])>.6){pl=[P.x,P.z];push()}},3000);document.addEventListener('visibilitychange',()=>document.hidden||push())}
 const P={x:0,z:0,a:0,v:0};let mode='title',zone=0,mute=false,cool=null;
 const passed=z=>SV.games.includes(z),zoneNow=()=>[0,1,2,3].find(z=>!passed(z))??3;
 const paint=s=>{const d=SV.done[s.id],w=SV.wait[s.id],u=s.o.userData;u.cr.material=d?DONEM:w?WAITM:GOLDM;u.cr.scale.setScalar(d?.6:w?.5:1);u.ring.material=d||w?ringD:ringM};
@@ -559,7 +559,7 @@ let sc=null;function ease2(dt,s){if(!sc){sc={p:camP.clone(),l:camL.clone()}}cons
 const thumbs=()=>{const s=new T.Scene();s.background=new T.Color('#cfe4e0');s.environment=env;const l=new T.DirectionalLight('#fff0d2',2.4);l.position.set(-3,5,6);s.add(l);const c=new T.PerspectiveCamera(26,1.25,.1,30);c.position.set(.5,1.35,5.4);c.lookAt(0,1.02,0);R.setPixelRatio(1);R.setSize(220,176,false);const out=CH.map((_,i)=>{const m=new T.Mesh(baked(i),bakeM);m.rotation.y=.25;s.add(m);R.render(s,c);s.remove(m);return R.domElement.toDataURL('image/jpeg',.86)});size();return out};
 /* ساحة التجمّع */
 const LZ=60,deck=(()=>{const f=(k,h,c)=>{const s=new T.Shape();for(let i=0;i<=80;i++){const a=i/80*PI*2,x=Math.cos(a),y=Math.sin(a),q=k/Math.pow(x**4+y**4,.25);s[i?'lineTo':'moveTo'](x*q,y*q)}const m=extr(s,h,c,.25);m.rotation.x=PI/2;return m};const g=G(at(f(15,1.4,'#cdbb93'),0,-1.25,0,PI/2),at(f(14.3,.3,'#efe3c6'),0,-.42,0,PI/2));const p=new T.Mesh(new T.CircleGeometry(12.8,64),new T.MeshStandardMaterial({map:pave(1),roughness:.95}));p.rotation.x=-PI/2;p.position.y=.02;p.receiveShadow=true;g.add(p);for(const [x,z] of[[-12.4,-12.4],[12.4,-12.4],[-12.4,12.4],[12.4,12.4]])g.add(at(CY(.3,.42,2.2,'#efe3c6'),x,1.1,z),at(SP(.5,mat('#ffe9ac',.3,0,.8)),x,2.6,z));g.position.z=LZ;S.add(g);return g})();
-let RO=[],GO=null;const LB={};
+let RO=[],GO=null,HT=0;const LB={};
 function roster(L){RO=L;const ids=new Set(L.map(x=>x[0]));for(const k in LB)if(!ids.has(k)){S.remove(LB[k].m);LB[k].b.remove();delete LB[k]}
  L.forEach(([id,n,c])=>{let o=LB[id];if(!o||o.c!=c){if(o){S.remove(o.m);o.b.remove()}const m=new T.Mesh(baked(c),bakeM);m.castShadow=true;const b=document.createElement('b');b.textContent=n;if(id==SV.id)b.className='me';$('tags').append(b);S.add(m);LB[id]={m,b,c,n,t:0,f:Math.random()*9};if(mode=='lobby')sfx.pearl()}else if(o.n!=n){o.n=n;o.b.textContent=n}})}
 const LV=new T.Vector3();let lk='';
@@ -577,18 +577,18 @@ function tags(){if(mode!='lobby'&&mode!='watch')return;names();const gap=mode=='
 const lbs=()=>LA||($('lbs').textContent=RO.length?`تجمّعنا ${RO.length}. تبدأ اللعبة عندما تضغط معلمتكِ زر البدء.`:'وصلتِ! ننتظر أن تفتح معلمتكِ صفحتها…');
 function fromT(m){if(Array.isArray(m.x)&&m.x.includes(SV.id)){SV=fresh();save();roster([]);go(()=>{setup();$('nm0').value='';$('nm0').classList.add('bad')});return}
  if(Array.isArray(m.R)){const k=m.R.indexOf(SV.id);$('e3d').hidden=k<0;$('e3').textContent=k+1}
- if(Array.isArray(m.L)){GO=m.go;if(mode=='lobby'||mode=='setup'||mode=='title')roster(m.L);lbs();if(GO&&mode=='lobby')launch()}}
-function setup(){mode='setup';sc=null;show('setup');$('nmL').hidden=!RM;$('nm0').value=SV.name;$('join').textContent=RM?'انضمّي':'ابدئي الرحلة'}
+ if(Array.isArray(m.L)){HT=1;GO=m.go;if(mode=='lobby'||mode=='setup'||mode=='title')roster(m.L);lbs();if(GO&&mode=='lobby')launch()}}
+function setup(){mode='setup';sc=null;show('setup');$('nmL').hidden=!RM;$('solo').hidden=!!RM;$('nm0').value=SV.name;$('join').textContent=RM?'انضمّي':'ابدئي الرحلة'}
 function toLobby(){mode='lobby';$('edit').hidden=false;sc=null;show('lobby');if(!RO.some(x=>x[0]==SV.id))roster([...RO,[SV.id,SV.name,SV.ch]]);lbs();push()}
 let LA=0;const depart=()=>go(()=>{LA=0;restore();SV.on=1;save();$('lbs').classList.remove('cd');begin()});
 function launch(){if(LA)return;LA=1;if(mode!='lobby'){mode='busy';sfx.open();return depart()}
  $('edit').hidden=true;sfx.go();const f=$('lbs');f.classList.add('cd');['3','2','1','انطلقي!'].forEach((x,i)=>setTimeout(()=>f.textContent=x,i*650));setTimeout(()=>{mode='busy';depart()},2700)}
 $('nm0').oninput=()=>$('nm0').classList.remove('bad');
-$('join').onclick=()=>{if(RM){const n=$('nm0').value.trim().replace(/\s+/g,' ');if(n.length<2){$('nm0').classList.add('bad');$('nm0').focus();return}SV.name=n}st0();sfx.tap();save();$('nm0').blur();if(RM&&!GO&&!SV.on)go(toLobby);else launch()};
+$('join').onclick=()=>{if(RM){const n=$('nm0').value.trim().replace(/\s+/g,' ');if(n.length<2){$('nm0').classList.add('bad');$('nm0').focus();return}SV.name=n}st0();sfx.tap();save();$('nm0').blur();if(RM&&!GO&&(HT||!SV.on))go(toLobby);else launch()};
 $('edit').onclick=()=>go(setup);
 function begin(){mode='walk';sc=null;cool=null;zone=zoneOf(...cellOf(P.x,P.z));show('hud');hud();say(SV.pos?'أكملي رحلتكِ. البلورات الذهبية فيها الأسئلة.':'أهلًا بكِ! اجمعي اللآلئ، وابحثي عن البلورات الذهبية.',5000)}
 const st0=()=>{AC??=new(window.AudioContext||window.webkitAudioContext)();au();AC.resume?.()};
-$('start').onclick=()=>{st0();sfx.tap();const m=Object.keys(SV.done).length&&!SV.end&&(!RM||SV.name);go(()=>{if(SV.end)again();save();if(m){restore();begin()}else setup()})};$('again').onclick=()=>{st0();go(()=>{again();save();setup()})};
+$('start').onclick=()=>{st0();sfx.tap();const m=Object.keys(SV.done).length&&!SV.end&&(!RM||SV.name);go(()=>{if(SV.end)again();save();if(m&&RM&&HT&&!GO)toLobby();else if(m){restore();begin()}else setup()})};$('again').onclick=()=>{st0();go(()=>{again();save();setup()})};
 {const im=thumbs();im.forEach((u,i)=>{const b=document.createElement('button'),k=new Image();k.src=u;k.alt='';b.append(k,CH[i].n);b.onclick=()=>{sfx.tap();setMe(i);tw(.5,t=>me.position.y=Math.sin(t*PI)*.6)};$('chs').append(b)});
  if(VIEW){document.documentElement.classList.add('view');addEventListener('message',e=>{if(e.origin==location.origin&&e.data?.L){WM=e.data.M||{};if(e.data.go&&mode!='watch'){mode='watch';sc=null;GT.forEach(g=>{g.door.visible=g.o.visible=false})}roster(e.data.L)}});parent.postMessage({im},location.origin)}}
 setMe(SV.ch);theme(TH[th]?th:0);restore();requestAnimationFrame(frame);

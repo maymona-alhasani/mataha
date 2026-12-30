@@ -10,6 +10,6 @@ export async function connect(r,{me='s',on,state}){
   const up=new Set(),tell=()=>state?.(up.size>0),inn=topic+(me=='t'?'/s':'/t'),out=topic+(me=='t'?'/t':'/s');
   const send=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(o)))),b=new Uint8Array(12+d.length);b.set(iv);b.set(d,12);cs.forEach(c=>c.connected&&c.publish(out,b))};
   const cs=URLS.map((u,i)=>{const c=mq.connect(u,{connectTimeout:12000,reconnectPeriod:5000,keepalive:30});
-    c.on('connect',()=>c.subscribe(inn,()=>{up.add(i);tell();on?.({up:1})}));c.on('close',()=>{up.delete(i);tell()});c.on('error',()=>{});
-    c.on('message',async(_,p)=>{try{const b=new Uint8Array(p);on?.(JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))))}catch(e){}});return c});
+    c.on('connect',()=>c.subscribe(me=='t'?[inn,out]:inn,()=>{up.add(i);tell();on?.({up:1})}));c.on('close',()=>{up.delete(i);tell()});c.on('error',()=>{});
+    c.on('message',async(tp,p)=>{try{const b=new Uint8Array(p),o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));on?.(tp==out?{tl:1,go:o.go}:o)}catch(e){}});return c});
   return{send,close:()=>cs.forEach(c=>c.end(true))}}
